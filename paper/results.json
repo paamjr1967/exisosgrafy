@@ -1,0 +1,103 @@
+{
+ "python": "3.13.18",
+ "platform": "Linux",
+ "seed": 20261130,
+ "scalar": {
+  "trees": 2000,
+  "mean_nodes": 10.8515,
+  "max_nodes": 84,
+  "ast_equal": 2000,
+  "numeric_equal": 2000,
+  "both_raise": 129,
+  "latex_roundtrip": 2000,
+  "xml_wellformed": 2000,
+  "chars_minimal": 71757,
+  "chars_full": 82179
+ },
+ "broad": {
+  "trees": 2000,
+  "latex_roundtrip": 2000,
+  "kinds": 59,
+  "failures": []
+ },
+ "bigops_numeric": "4/4",
+ "editor": {
+  "build": true,
+  "undo": true,
+  "redo": true,
+  "rejected": "5/5",
+  "hit_exponent": true
+ },
+ "polygon": {
+  "cases": 500,
+  "checks": 7500,
+  "min_clearance": -0.0,
+  "recursive_depth": 3
+ },
+ "pixels": {
+  "grids": 1000,
+  "exact": 1000,
+  "rect_per_pixel_h": 0.615,
+  "rect_per_pixel_best": 0.54
+ },
+ "chemistry": {
+  "reactions": 8,
+  "balanced": 8,
+  "elements": 118,
+  "unique_cells": 118
+ },
+ "catalogue": {
+  "Greek and Coptic": 87,
+  "Letterlike symbols": 64,
+  "Arrows": 112,
+  "Mathematical operators": 256,
+  "Miscellaneous technical": 88,
+  "Geometric shapes": 96,
+  "Misc. mathematical symbols-A": 43,
+  "Supplemental arrows-A": 16,
+  "Misc. mathematical symbols-B": 128,
+  "Supplemental math operators": 254,
+  "Math alphanumerics (script, Fraktur, double-struck)": 238
+ },
+ "registered_kinds": 90,
+ "catalogue_total": 1382,
+ "rtl_involution": true,
+ "timing": [
+  {
+   "nodes": 11,
+   "layout_ms": 0.095,
+   "python_ms": 0.0369,
+   "latex_ms": 0.007
+  },
+  {
+   "nodes": 51,
+   "layout_ms": 0.582,
+   "python_ms": 0.1233,
+   "latex_ms": 0.022
+  },
+  {
+   "nodes": 101,
+   "layout_ms": 1.152,
+   "python_ms": 0.2084,
+   "latex_ms": 0.04
+  },
+  {
+   "nodes": 201,
+   "layout_ms": 2.313,
+   "python_ms": 0.3788,
+   "latex_ms": 0.0746
+  },
+  {
+   "nodes": 401,
+   "layout_ms": 5.311,
+   "python_ms": 0.7056,
+   "latex_ms": 0.1407
+  },
+  {
+   "nodes": 801,
+   "layout_ms": 11.753,
+   "python_ms": 1.4056,
+   "latex_ms": 0.2811
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Exisosgrafy: A registry-driven graphical equation editor in Python that converts visual mathematics into executable source code"
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/paamjr1967/exisosgrafy"
+keywords: [equation editor, expression tree, Python code generation, mathematical typesetting, WYSIWYG, accessibility]
+authors:
+  - family-names: "Magalhães"
+    given-names: "Gabriel Mendonça Almeida"
+    affiliation: "Pontifícia Universidade Católica de Minas Gerais"
+  - family-names: "Magalhães"
+    given-names: "Pedro Henrique Mendonça Almeida"
+    affiliation: "Universidade Federal de Minas Gerais"
+  - family-names: "Magalhães"
+    given-names: "Ana Laura Mendonça Almeida"
+    affiliation: "Pontifícia Universidade Católica de Minas Gerais"
+  - family-names: "Magalhães Júnior"
+    given-names: "Pedro Américo Almeida"
+    affiliation: "Pontifícia Universidade Católica de Minas Gerais"
+    email: "pamerico@pucminas.br"
