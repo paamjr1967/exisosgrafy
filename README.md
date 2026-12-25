@@ -24,7 +24,7 @@ The same expression tree is exported to **LaTeX, MathML, OMML (Word), Typst, Uni
   integrals; sums, products, coproducts, indexed unions and intersections; limits, derivatives and
   partial derivatives; stretchy delimiters; m × n matrices (five delimiter styles, augmentation
   divider), tensors and aligned systems.
-- **1,382 symbols** in a searchable catalogue: Greek letters and variants, arrows, set and logic
+- **1,382 symbols** in a searchable catalog: Greek letters and variants, arrows, set and logic
   operators, letter-like symbols (ℏ, ℓ, ℘, ∇, ∂), calligraphic, Fraktur and double-struck alphabets.
 - **Python export with minimal, verified parentheses**, checked with `ast.parse`. The generated code is
   *executed* in the tests and compared with an independent mpmath oracle (see *Verification*).
@@ -40,7 +40,7 @@ The same expression tree is exported to **LaTeX, MathML, OMML (Word), Typst, Uni
 - **Chemistry toolbar**: interactive periodic table (118 elements), formulas, charges, states,
   coefficients, reaction and equilibrium arrows, exact balancing, mhchem export.
 - **Arabic notation**: right-to-left layout, mirrored operators, Arabic-Indic digits.
-- **Formatting**: automatic math typography (STIX fonts), colour, weight and size per node.
+- **Formatting**: automatic math typography (STIX fonts), color, weight and size per node.
 - **Accessibility**: structured MathML and spoken text for screen readers.
 
 ## Scope and status
@@ -140,7 +140,7 @@ docs/           user manual and developer guide
 - [User manual](docs/manual.md)
 - [Developer guide: adding a template](docs/developer_guide.md)
 - [Semantics of the Python export](docs/export_semantics.md): shapes, conventions, loss policy, edge cases
-- [Extended notation](docs/extended_notation.md): polygons, strokes, glyphs, chemistry, right-to-left, catalogue
+- [Extended notation](docs/extended_notation.md): polygons, strokes, glyphs, chemistry, right-to-left, catalog
 - [Verification](docs/verification.md): what is compared with what, and known limits
 
 ## How to cite
@@ -150,9 +150,9 @@ If you use Exisosgrafy, please cite the software article (see [`CITATION.cff`](C
 > Magalhães GMA, Magalhães PHMA, Magalhães ALMA, Magalhães Júnior PAA. Exisosgrafy: A registry-driven
 > graphical equation editor in Python that converts visual mathematics into executable source code.
 
-## Licence and support
+## License and support
 
-MIT Licence (see [`LICENSE`](LICENSE)). Questions and bug reports: open an issue or write to
+MIT License (see [`LICENSE`](LICENSE)). Questions and bug reports: open an issue or write to
 pamerico@pucminas.br.
 
 ## Acknowledgements

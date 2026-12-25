@@ -44,7 +44,7 @@ Verification
 - Recursive regular-polygon annotations, crossing strokes, 16 over/under marks, pixel-matrix glyphs.
 - Chemistry toolbar with periodic table, reaction parsing and exact balancing.
 - Right-to-left layout with mirrored operators and Arabic-Indic digits.
-- Searchable catalogue of 1,382 symbols.
+- Searchable catalog of 1,382 symbols.
 - Tkinter main window built on a toolkit-independent controller.
 - Test suite (pytest), verification script and figure script of the article.
 

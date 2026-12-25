@@ -11,11 +11,11 @@ python -m exg      # equivalent
 
 | Area | Purpose |
 |---|---|
-| Ribbon tabs | **Templates** (fractions, scripts, radicals, delimiters, operators, relations), **Calculus** (integrals, n-ary operators, limits, derivatives, functions), **Logic** (sets, logic, quantifiers, lambda), **Arrays** (matrices, systems, tensors), **Symbols** (search over 1,382 symbols, Greek row), **Decorate** (polygons, strokes, marks, colour, bold, prescripts), **Chemistry** (formulas, reactions, balancing, periodic table), **Glyph** (pixel editor), **Settings** (right-to-left, digits, size) |
+| Ribbon tabs | **Templates** (fractions, scripts, radicals, delimiters, operators, relations), **Calculus** (integrals, n-ary operators, limits, derivatives, functions), **Logic** (sets, logic, quantifiers, lambda), **Arrays** (matrices, systems, tensors), **Symbols** (search over 1,382 symbols, Greek row), **Decorate** (polygons, strokes, marks, color, bold, prescripts), **Chemistry** (formulas, reactions, balancing, periodic table), **Glyph** (pixel editor), **Settings** (right-to-left, digits, size) |
 | Atom and LaTeX fields | Type a number or a name and press Insert, or type LaTeX and press Parse |
 | Canvas | The formula drawn by the layout engine; the selection is highlighted; click any part to select it |
 | Output tabs | Python, NumPy, SymPy, LaTeX, MathML, OMML, Typst, UnicodeMath, spoken text; **Copy** copies the visible tab |
-| Loss report | Presentation that the Python export cannot keep (strokes, satellites, colours, dividers) |
+| Loss report | Presentation that the Python export cannot keep (strokes, satellites, colors, dividers) |
 | Footer | Undo, Redo, Delete, Parent, Next hole, Clear, Export image, Remember, recent equations |
 
 ## Building a formula

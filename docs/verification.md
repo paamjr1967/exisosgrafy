@@ -30,7 +30,7 @@ test suite (about 2,100 tests).
 
 * A SymPy relation between exact algebraic numbers can take minutes to decide; the harness gives each
   case 10 s and reports the rest as `timeout`, not as agreement.
-* Domain behaviour (square root of a negative number, logarithm of zero, division by zero) is a property
+* Domain behavior (square root of a negative number, logarithm of zero, division by zero) is a property
   of each target; see `docs/export_semantics.md`.
 * The comparison with `parse_latex` measures the interoperability of the LaTeX that the editor writes
   with that parser. It is not a user study.

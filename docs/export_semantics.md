@@ -30,7 +30,7 @@ Shapes come from matrix and tensor literals and from declarations:
 to_python(tree, "numpy", shapes={"A": (2, 2), "u": (3, 1)})
 ```
 
-Undeclared names are scalars. With shapes known:
+Undeclared names are scalars, so a superscript `T` is a transpose only when its base has a declared shape (otherwise `A^{T}` is the power `A ** T`). With shapes known:
 
 | Notation | numpy | sympy |
 |---|---|---|
@@ -83,7 +83,7 @@ Each report entry has a severity.
 
 | Severity | Meaning | Examples | Behaviour |
 |---|---|---|---|
-| typographic | the value cannot change | colour, size, weight; stroke through a single symbol; polygon without satellites; matrix divider | exported, listed |
+| typographic | the value cannot change | color, size, weight; stroke through a single symbol; polygon without satellites; matrix divider | exported, listed |
 | convention | a documented naming or tolerance convention | `x̄` exported as `x_bar` (rebindable); `approx` | exported, listed |
 | semantic | content that the base expression does not carry | prescripts (isotopes, tensor indices); angle; stroke through a compound; polygon with satellites; mark on a compound | **refused** in strict mode (default) |
 

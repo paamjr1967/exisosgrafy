@@ -1,4 +1,4 @@
-# Extended notation, chemistry, right-to-left layout and catalogue
+# Extended notation, chemistry, right-to-left layout and catalog
 
 Secondary features, documented here to keep the article short. Every one is part of version 1.1.0 and
 is covered by `tests/` (and, for the registry as a whole, `tests/test_all_kinds.py`).
@@ -57,10 +57,10 @@ suite checks that it restores size, drawing operations and hit regions of random
 Western, Arabic-Indic or Eastern Arabic-Indic. Logical operand order is unchanged, so the Python export
 is identical in both directions. MathML is written with `dir="rtl"`.
 
-## Symbol catalogue
+## Symbol catalog
 
 1,382 symbols from the Unicode blocks used in mathematics whose glyphs the bundled fonts can draw,
-searchable by name. No claim is made about a target size: the catalogue is what the fonts provide.
+searchable by name. No claim is made about a target size: the catalog is what the fonts provide.
 
 ## Keyboard shortcuts
 
