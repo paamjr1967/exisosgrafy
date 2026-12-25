@@ -1,0 +1,1 @@
+{"scalar": {"math": {"agree": 683, "outside_domain": 86, "mismatch": 31}, "numpy": {"agree": 623, "mismatch": 91, "outside_domain": 86}, "sympy": {"agree": 639, "outside_domain": 86, "mismatch": 73, "timeout": 2}}, "array": {"math": {"agree": 116, "mismatch": 684}, "numpy": {"agree": 320, "mismatch": 480}, "sympy": {"agree": 497, "mismatch": 302, "timeout": 1}}}

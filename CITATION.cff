@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Exisosgrafy: A registry-driven graphical equation editor in Python that converts visual mathematics into executable source code"
-version: 1.0.0
-date-released: 2026-12-01
+version: 1.1.0
+date-released: 2026-12-25
 license: MIT
 repository-code: "https://github.com/paamjr1967/exisosgrafy"
 keywords: [equation editor, expression tree, Python code generation, mathematical typesetting, WYSIWYG, accessibility]

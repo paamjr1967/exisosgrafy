@@ -26,8 +26,11 @@ The same expression tree is exported to **LaTeX, MathML, OMML (Word), Typst, Uni
   divider), tensors and aligned systems.
 - **1,382 symbols** in a searchable catalogue: Greek letters and variants, arrows, set and logic
   operators, letter-like symbols (ℏ, ℓ, ℘, ∇, ∂), calligraphic, Fraktur and double-struck alphabets.
-- **Python export with minimal, verified parentheses**, checked with `ast.parse`; a **loss report**
-  lists presentation that a target cannot keep; `±` produces both branches.
+- **Python export with minimal, verified parentheses**, checked with `ast.parse`. The generated code is
+  *executed* in the tests and compared with an independent mpmath oracle (see *Verification*).
+  Arrays follow declared shapes (matrix product, transpose, inverse, determinant, cross product).
+  A **loss report** classifies what a target cannot keep as typographic, convention or semantic;
+  a semantic loss stops the export unless you allow it. `±` produces both branches.
 - **LaTeX/TeX input**: type or paste LaTeX and it becomes an editable tree (exact round trip).
 - **Recursive regular-polygon annotations**: surround any symbol with satellites on a polygon with any
   number of vertices; any satellite can itself carry a polygon.
@@ -39,6 +42,12 @@ The same expression tree is exported to **LaTeX, MathML, OMML (Word), Typst, Uni
 - **Arabic notation**: right-to-left layout, mirrored operators, Arabic-Indic digits.
 - **Formatting**: automatic math typography (STIX fonts), colour, weight and size per node.
 - **Accessibility**: structured MathML and spoken text for screen readers.
+
+## Scope and status
+
+Everything listed under *Features* is implemented and tested in version 1.1.0. Handwriting/OCR input,
+add-ins for Word, PowerPoint, Google Docs/Slides, Moodle and Canvas, and browser-based accessibility
+(ARIA) are **planned, not implemented**. The software has not been evaluated in a user study.
 
 ## Installation
 
@@ -91,6 +100,13 @@ u = parse_latex(r"\int_{0}^{\pi} \frac{\sin(x \, t)}{\sqrt{1 + t^{2}}} \,\mathrm
 print(to_python(u)[0])                # scipy.integrate.quad(lambda t: ..., 0, math.pi)[0]
 print(to_python(u, "sympy")[0])       # sp.Integral(sp.sin(x * t) / sp.sqrt(1 + t ** 2), (t, 0, sp.pi))
 export_image(u, "u.svg")              # .pdf .eps .png .gif
+
+# arrays: declare shapes, get matrix semantics
+A = parse_latex(r"A^{-1} B^{T}")
+print(to_python(A, "numpy", shapes={"A": (2, 2), "B": (2, 2)})[0])   # np.linalg.inv(A) @ B.T
+
+# semantic loss is refused unless allowed
+src, prologue, report = to_python(tree, strict=False)   # report entries have .severity
 ```
 
 More examples are in [`examples/`](examples).
@@ -99,9 +115,9 @@ More examples are in [`examples/`](examples).
 
 ```bash
 pip install -e ".[test]"
-python -m pytest                  # about 1,850 tests, a few seconds
-python paper/verify.py            # full run reported in the article (Table 8, Fig. 9)
-python paper/figures.py           # regenerates Figs. 1-9 of the article
+python -m pytest                  # about 2,100 tests, seconds to a minute
+python paper/figures.py           # regenerates the figures of the article
+python paper/verify.py            # full run reported in the article (writes paper/results.json)
 ```
 
 The interface logic is in `exg/gui/controller.py` and is tested without a display; the Tkinter view is
@@ -115,7 +131,7 @@ exg/            core package: tree and registry (core, specs), layout and render
 exg/gui/        controller (toolkit-independent) and Tkinter window
 tests/          pytest suite
 examples/       runnable scripts for the examples of the article
-paper/          verification script, figure script, results.json
+paper/          verification script (writes results.json), v1.0.0 baseline
 docs/           user manual and developer guide
 ```
 
@@ -123,6 +139,9 @@ docs/           user manual and developer guide
 
 - [User manual](docs/manual.md)
 - [Developer guide: adding a template](docs/developer_guide.md)
+- [Semantics of the Python export](docs/export_semantics.md): shapes, conventions, loss policy, edge cases
+- [Extended notation](docs/extended_notation.md): polygons, strokes, glyphs, chemistry, right-to-left, catalogue
+- [Verification](docs/verification.md): what is compared with what, and known limits
 
 ## How to cite
 

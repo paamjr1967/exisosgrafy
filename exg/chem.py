@@ -38,26 +38,39 @@ def position(z):
     raise ValueError(z)
 
 
-TOKEN = re.compile(r"\s*(<=>|->|<-|\+|\d+|[A-Z][a-z]?|\(|\)|\^|\[|\]|[+-])")
+CHARGE = re.compile(r"^\d*[+-]$")
 STATE = re.compile(r"\((aq|s|l|g)\)")
 
 
 def parse_formula(src):
-    """Parse 'Fe2(SO4)3', 'SO4^2-', 'H2O(l)' into chemistry nodes."""
+    """Parse 'Fe2(SO4)3', 'SO4^2-', 'H2O(l)' into chemistry nodes.
+
+    Every malformed input raises EditError: unknown elements, unbalanced brackets, a second '^',
+    a charge that is not digits followed by + or -, and an empty formula.
+    """
     state = None
     m = STATE.search(src)
     if m and m.end() == len(src):
         state, src = m.group(1), src[:m.start()]
     charge = None
     if "^" in src:
-        src, charge = src.split("^")
-    parts, stack = [], [[]]
+        parts = src.split("^")
+        if len(parts) != 2:
+            raise EditError("A formula can carry one charge, written after a single '^'")
+        src, charge = parts
+        if not CHARGE.match(charge):
+            raise EditError(f"Invalid charge {charge!r}: write digits followed by + or -, for example 2- or +")
+    if not src.strip():
+        raise EditError("Empty formula")
+    stack = [[]]
     i = 0
     while i < len(src):
         ch = src[i]
         if ch == "(":
             stack.append([]); i += 1; continue
         if ch == ")":
+            if len(stack) == 1:
+                raise EditError("Unbalanced ')' in formula")
             grp = N("cgroup", *stack.pop()); i += 1
             m = re.match(r"\d+", src[i:])
             if m:
@@ -71,6 +84,8 @@ def parse_formula(src):
         if m:
             el = N("csub", el, Node("num", m.group())); i += m.end()
         stack[-1].append(el)
+    if len(stack) != 1:
+        raise EditError("Unbalanced '(' in formula")
     mol = N("cmol", *stack[0])
     if charge:
         mol = N("cion", mol, charge=charge)
@@ -80,17 +95,42 @@ def parse_formula(src):
 
 
 def parse_reaction(src):
-    arrow = next(a for a in ("<=>", "->", "<-") if a in src)
-    lhs, rhs = src.split(arrow)
+    arrow = next((a for a in ("<=>", "->", "<-") if a in src), None)
+    if arrow is None:
+        raise EditError("A reaction needs an arrow: ->, <- or <=>")
+    sides = src.split(arrow)
+    if len(sides) != 2:
+        raise EditError("A reaction has exactly one arrow")
+    lhs, rhs = sides
 
     def side(txt):
         terms = []
         for t in re.split(r"\s+\+\s+", txt.strip()):
             m = re.match(r"(\d+)\s*(.*)", t)
             coef, f = (m.group(1), m.group(2)) if m else ("1", t)
+            if not f.strip():
+                raise EditError(f"Missing formula in term {t!r}")
             terms.append(N("cterm", Node("num", coef), parse_formula(f.strip())))
         return N("cside", *terms)
     return N("reaction", side(lhs), side(rhs), arrow=arrow)
+
+
+def from_mhchem(text):
+    """Inverse of mhchem(): a reaction, a side, a term with a coefficient, or a single species."""
+    s = re.sub(r"\^\{([^}]*)\}", r"^\1", text.strip())
+    if any(a in s for a in ("<=>", "->", "<-")):
+        return parse_reaction(s)
+
+    def term(t):
+        m = re.match(r"(\d+)\s*(.*)", t)
+        coef, f = (m.group(1), m.group(2)) if m else ("1", t)
+        return N("cterm", Node("num", coef), parse_formula(f.strip()))
+    terms = re.split(r"\s+\+\s+", s)
+    if len(terms) > 1:
+        return N("cside", *[term(t) for t in terms])
+    if re.match(r"\d", s):
+        return term(s)
+    return parse_formula(s)
 
 
 def count(node, mult=1, acc=None):
@@ -107,7 +147,9 @@ def count(node, mult=1, acc=None):
         count(node.kids[0], mult, acc)
         if k == "cion":
             q = node.attr("charge")
-            m = re.match(r"(\d*)([+-])", q)
+            m = re.match(r"(\d*)([+-])$", q or "")
+            if not m:
+                raise EditError(f"Invalid charge {q!r}")
             acc["e"] = acc.get("e", 0) + mult * (int(m.group(1) or 1)) * (1 if m.group(2) == "+" else -1)
     return acc
 
@@ -174,6 +216,16 @@ def formula_text(n):
     raise EditError(k)
 
 
+def mhchem_formula(n):
+    """mhchem text of one species: SO4^{2-}(aq), Fe^{3+}, H2O(l)."""
+    k = n.kind
+    if k == "cion":
+        return mhchem_formula(n.kids[0]) + "^{" + n.attr("charge") + "}"
+    if k == "cstate":
+        return mhchem_formula(n.kids[0]) + f"({n.attr('state')})"
+    return formula_text(n)
+
+
 def mhchem(n):
     k = n.kind
     if k == "reaction":
@@ -182,8 +234,8 @@ def mhchem(n):
         return " + ".join(mhchem(t) for t in n.kids)
     if k == "cterm":
         c = n.kids[0].text
-        return ("" if c == "1" else c) + formula_text(n.kids[1]).replace("^", "^{", 1) + ("}" if "^" in formula_text(n.kids[1]) else "")
-    return formula_text(n)
+        return ("" if c == "1" else c) + mhchem_formula(n.kids[1])
+    return mhchem_formula(n)
 
 
 class Formula:

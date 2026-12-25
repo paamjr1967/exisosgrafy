@@ -1,7 +1,9 @@
 """Full verification run reported in the article (Table 8, Fig. 9). Writes paper/results.json."""
 import ast, json, math, random, statistics, sys, time, platform
 import xml.etree.ElementTree as ET
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
 from exg import *
 from exg.emit_py import PyEmitter
 from exg.emit_markup import omml_document
@@ -70,7 +72,10 @@ def full_parens(n):
     if k == "sqrt":
         return f"math.sqrt({full_parens(n.kids[0])})"
     if k == "root":
-        return f"({full_parens(n.kids[1])} ** (1 / {full_parens(n.kids[0])}))"
+        m, x = n.kids[0].text, full_parens(n.kids[1])
+        if int(m) % 2 == 1:        # odd integer index: the real root, as the emitter writes it
+            return f"math.copysign(abs({x}) ** (1 / {m}), {x})"
+        return f"({x} ** (1 / {m}))"
     if k == "func":
         return f"math.{n.text}({full_parens(n.kids[0])})"
     if k == "abs":
@@ -152,89 +157,100 @@ def broad(depth):
     if k == "pm": return N(R.choice(["pm", "mp"]), broad(min(d, 2)), broad(min(d, 2)))
 
 
+_T0=time.time()
+def log(msg):
+    print(f'[{time.time()-_T0:7.1f}s] {msg}', file=sys.stderr, flush=True)
+
+
 def main():
     out = {"python": platform.python_version(), "platform": platform.system(), "seed": SEED}
-    # 1. scalar trees: python syntax, structure and numeric agreement
-    n_trees = 2000
-    struct_ok = num_ok = both_raise = rt_ok = xml_ok = 0
-    min_len, full_len = [], []
-    sizes = []
+    import numpy as np, scipy, sympy, mpmath
+    import semantic_gen as G, targets as T, edge_cases as EC, kinds as K
+    out["versions"] = dict(numpy=np.__version__, scipy=scipy.__version__, sympy=sympy.__version__, mpmath=mpmath.__version__)
+    log('1. syntax-level')
+    # 1. syntax-level checks kept from v1.0 (structure of the emitted code against full parenthesisation)
+    n_trees, struct_ok, rt_ok, xml_ok = 2000, 0, 0, 0
+    min_len, full_len, sizes = [], [], []
     for _ in range(n_trees):
         t = scalar(R.randint(2, 7))
         sizes.append(t.size())
         src, _, _ = to_python(t)
         ref = full_parens(t)
         min_len.append(len(src)); full_len.append(len(ref))
-        if ast.dump(ast.parse(src, mode="eval")) == ast.dump(ast.parse(ref, mode="eval")):
-            struct_ok += 1
-        env = {v: R.uniform(0.5, 2.0) for v in VARS}
-        env.update({f"{v}_{i}": R.uniform(0.5, 2.0) for v in VARS for i in (1, 2, 3)})
-        try:
-            a = evaluate(t, env); ea = None
-        except (ValueError, OverflowError, ZeroDivisionError, TypeError) as ex:
-            a, ea = None, type(ex)
-        try:
-            b = eval(src, {"math": math, "__builtins__": {"abs": abs}}, env); eb = None
-        except (ValueError, OverflowError, ZeroDivisionError, TypeError) as ex:
-            b, eb = None, type(ex)
-        if ea or eb:
-            both_raise += (ea is not None and eb is not None)
-            num_ok += (ea is not None and eb is not None)
-        elif (isinstance(a, complex) or isinstance(b, complex)):
-            num_ok += abs(complex(a) - complex(b)) <= 1e-9 * max(1, abs(complex(a)))
-        else:
-            num_ok += math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) or (math.isnan(a) and math.isnan(b))
-        if parse_latex(to_latex(t)) == t:
-            rt_ok += 1
+        struct_ok += ast.dump(ast.parse(src, mode="eval")) == ast.dump(ast.parse(ref, mode="eval"))
+        rt_ok += parse_latex(to_latex(t)) == t
         try:
             ET.fromstring(to_mathml(t)); ET.fromstring(omml_document(t)); xml_ok += 1
         except ET.ParseError:
             pass
-    out["scalar"] = dict(trees=n_trees, mean_nodes=statistics.mean(sizes), max_nodes=max(sizes),
-                         ast_equal=struct_ok, numeric_equal=num_ok, both_raise=both_raise,
-                         latex_roundtrip=rt_ok, xml_wellformed=xml_ok,
+    out["syntax"] = dict(trees=n_trees, mean_nodes=round(statistics.mean(sizes), 2), max_nodes=max(sizes),
+                         ast_equal=struct_ok, latex_roundtrip=rt_ok, xml_wellformed=xml_ok,
                          chars_minimal=sum(min_len), chars_full=sum(full_len))
-    # 2. broad trees: LaTeX round trip over the template catalogue
-    n_b, ok_b, fails = 2000, 0, []
-    kinds_seen = set()
-    for _ in range(n_b):
-        t = broad(R.randint(1, 4))
-
-        def walk(x):
-            kinds_seen.add(x.kind); [walk(c) for c in x.kids]
-        walk(t)
-        try:
+    log('2. execution against')
+    # 2. execution against the independent oracle: scalar trees over the full scalar catalogue
+    G.reseed(SEED)
+    scal = [(G.rich_top(), G.scalar_env()) for _ in range(800)]
+    tal, bad = T.tally(scal)
+    out["oracle_scalar"] = dict(trees=len(scal), mismatches=len(bad),
+                                **{d: dict(tal[d]) for d in tal})
+    log('3. non-scalar')
+    # 3. non-scalar trees with declared shapes
+    arrs = [(G.array_top(), G.array_env()) for _ in range(800)]
+    taa, bada = T.tally(arrs, shapes=G.SHAPES)
+    out["oracle_array"] = dict(trees=len(arrs), mismatches=len(bada), **{d: dict(taa[d]) for d in taa})
+    log('4. edge cases')
+    # 4. edge cases (rows: id, title, observed per target, ok)
+    rows = EC.run_all()
+    out["edge_cases"] = dict(total=len(rows), as_documented=sum(r["ok"] for r in rows),
+                             rows=[dict(id=r["id"], title=r["title"], ok=r["ok"], observed=r["observed"]) for r in rows])
+    log('5. all registered')
+    # 5. all registered kinds: layout, LaTeX fixed point and recovery, XML, other markup, export
+    K.reseed()
+    per_kind, canon = {}, {"elem", "csub", "cgroup", "cterm"}
+    for kind in sorted(REGISTRY):
+        c = dict(trees=0, layout=0, latex_fixed=0, tree_recovered=0, xml=0, markup=0, export_ok=0, export_edit_error=0)
+        for _ in range(40):
+            t = K.make(kind, 3)
+            c["trees"] += 1
+            if kind != "hole":
+                render_tree(t)
+            c["layout"] += 1
             back = parse_latex(to_latex(t))
-            if back == t:
-                ok_b += 1
-            else:
-                fails.append(to_latex(t))
-        except Exception as ex:
-            fails.append(f"{to_latex(t)} :: {ex}")
-        try:
-            ET.fromstring(to_mathml(t)); ET.fromstring(omml_document(t))
-        except ET.ParseError as ex:
-            fails.append("XML " + to_latex(t))
-        render_tree(t)
-    out["broad"] = dict(trees=n_b, latex_roundtrip=ok_b, kinds=len(kinds_seen), failures=fails[:5])
-    # 3. targets for large operators, checked numerically
-    import scipy.integrate  # noqa
-    import numpy as np
-    x, k, n = N("sym", text="x"), N("sym", text="k"), N("sym", text="n")
-    two = N("num", text="2")
-    cases = [
-        (N("integral", N("num", text="0"), N("num", text="1"), N("pow", x, two), x, kind="int"), {}, 1 / 3),
-        (N("sum", k, N("num", text="1"), n, N("pow", k, two)), {"n": 10}, 385.0),
-        (N("prod", k, N("num", text="1"), n, k), {"n": 6}, 720.0),
-        (N("integral", N("num", text="0"), N("const", text="pi"), N("func", x, text="sin"), x, kind="int"), {}, 2.0),
-    ]
-    target_ok = 0
-    for t, env, expected in cases:
-        src, head, _ = to_python(t)
-        val = eval(src, {"math": math, "scipy": scipy, "np": np, **env})
-        target_ok += math.isclose(val, expected, rel_tol=1e-9)
-    out["bigops_numeric"] = f"{target_ok}/{len(cases)}"
-    # 4. editor behaviour
+            c["latex_fixed"] += to_latex(back) == to_latex(t)
+            c["tree_recovered"] += back == t
+            ET.fromstring(to_mathml(t)); ET.fromstring(omml_document(t)); c["xml"] += 1
+            to_typst(t); to_unicodemath(t); to_speech(t); c["markup"] += 1
+            for d in ("math", "numpy", "sympy"):
+                try:
+                    to_python(t, d, strict=False, bindings={"g1": "g"}); c["export_ok"] += 1
+                except EditError:
+                    c["export_edit_error"] += 1
+        per_kind[kind] = c
+    out["kinds"] = dict(count=len(per_kind), all_layout=all(v["layout"] == v["trees"] for v in per_kind.values()),
+                        all_latex_fixed=all(v["latex_fixed"] == v["trees"] for v in per_kind.values()),
+                        tree_recovered_except=sorted(k for k, v in per_kind.items() if v["tree_recovered"] != v["trees"]),
+                        all_xml=all(v["xml"] == v["trees"] for v in per_kind.values()),
+                        trees_total=sum(v["trees"] for v in per_kind.values()))
+    log('6. RTL')
+    # 6. RTL mirroring is an involution: full comparison of boxes (size, drawing operations, hit regions)
+    K.reseed(77)
+    inv_ok, inv_n = 0, 3000
+    for _ in range(inv_n):
+        t = K.mixed(3)
+        if t.kind == "hole":
+            inv_n -= 1
+            continue
+        b = render_tree(t)
+        inv_ok += K.boxes_close(mirror_box(mirror_box(b)), b)
+    out["rtl_involution"] = dict(trees=inv_n, involutive=inv_ok)
+    log('7. editor')
+    log("6b. LaTeX into SymPy: parse_latex against the exporter")
+    try:
+        import compare_parse_latex as CP
+        out["parse_latex_comparison"] = CP.study(400, SEED)
+    except ImportError as ex:           # antlr4 runtime missing
+        out["parse_latex_comparison"] = {"skipped": str(ex)}
+    # 7. editor behaviour
     ed = Editor()
     ed.apply("sqrt"); ed.apply("frac"); ed.apply("add"); ed.apply("pow")
     ed.put(N("sym", text="x")); ed.put(N("num", text="2")); ed.put(N("num", text="1")); ed.put(N("num", text="2"))
@@ -252,6 +268,7 @@ def main():
     cx, cy = (exp_box[1] + exp_box[3]) / 2, (exp_box[2] + exp_box[4]) / 2
     out["editor"] = dict(build=editor_ok, undo=undo_ok, redo=redo_ok, rejected=f"{rejected}/5",
                          hit_exponent=hit_test(box, cx, cy) == (0, 0, 0, 1))
+    log('5. polygon')
     # 5. polygon placement: clearance for n = 3..12
     worst = math.inf
     checks = 0
@@ -273,6 +290,7 @@ def main():
     deep = N("polygon", N("sym", text="X"), mid, sat("f"), sat("g"), sat("h"), sat("i"), sat("j"), n=6, rot=0)
     render_tree(deep)
     out["polygon"]["recursive_depth"] = deep.depth() - 1
+    log('6. pixel')
     # 6. pixel covers
     exact = 0
     red_h, red_best = [], []
@@ -288,6 +306,7 @@ def main():
         red_h.append(len(H) / len(target)); red_best.append(len(glyphs.cover(g)) / len(target))
     out["pixels"] = dict(grids=1000, exact=exact, rect_per_pixel_h=round(statistics.mean(red_h), 3),
                          rect_per_pixel_best=round(statistics.mean(red_best), 3))
+    log('7. chemistry')
     # 7. chemistry
     reactions = {"Fe + O2 -> Fe2O3": [4, 3, 2], "CH4 + O2 -> CO2 + H2O": [1, 2, 1, 2],
                  "C3H8 + O2 -> CO2 + H2O": [1, 5, 3, 4], "Al + O2 -> Al2O3": [4, 3, 2],
@@ -298,17 +317,13 @@ def main():
     chem_ok = sum(chem.balance(chem.parse_reaction(s))[0] == v for s, v in reactions.items())
     cells = {chem.position(z)[:2] for z in range(1, 119)}
     out["chemistry"] = dict(reactions=len(reactions), balanced=chem_ok, elements=len(chem.SYMBOLS), unique_cells=len(cells))
+    log('8. catalogue')
     # 8. catalogue
     cat = build_catalogue(lambda ch: has_glyph(ch, "rm") or has_glyph(ch, "dvs"))
     out["catalogue"] = {k: len(v) for k, v in cat.items()}
     out["registered_kinds"] = len(REGISTRY)
     out["catalogue_total"] = sum(out["catalogue"].values())
-    # 9. RTL mirroring is an involution
-    t = parse_latex(r"\sum_{k=1}^{n} \frac{x_{k}}{2} \leq \sqrt{y}")
-    b = render_tree(t)
-    bb = mirror_box(mirror_box(b))
-    same = all(abs(p - q) < 1e-9 for o1, o2 in zip(b.ops, bb.ops) for p, q in zip(o1[1:3], o2[1:3]) if isinstance(p, float))
-    out["rtl_involution"] = same
+    log('10. timing')
     # 10. timing
     timings = []
     for target in (11, 51, 101, 201, 401, 801):
@@ -322,8 +337,8 @@ def main():
                             layout_ms=round(statistics.median(lay), 3), python_ms=round(statistics.median(py), 4),
                             latex_ms=round(statistics.median(tex), 4)))
     out["timing"] = timings
-    print(json.dumps(out, indent=1, ensure_ascii=False))
-    json.dump(out, open(__import__("pathlib").Path(__file__).with_name("results.json"), "w"), indent=1, ensure_ascii=False)
+    print(json.dumps(out, indent=1, ensure_ascii=False, default=str))
+    json.dump(out, open(__import__("pathlib").Path(__file__).with_name("results.json"), "w"), indent=1, ensure_ascii=False, default=str)
 
 
 if __name__ == "__main__":

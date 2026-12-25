@@ -23,12 +23,32 @@ LEFT = {"(": ("paren", None), "[": ("paren", "["), "\\{": ("paren", "{"), "|": (
 
 class Parser:
     def __init__(self, src):
+        src, self.ce = self._stash_ce(src)
         toks = []
         for t in TOKEN.findall(src):
             if t.isspace():
                 continue
             toks.append("DIFF" if t == "\\mathrm{d}" else t)
         self.t, self.i = toks, 0
+
+    @staticmethod
+    def _stash_ce(src):
+        """Replace the body of each \\ce{...} by its index: chemistry text keeps its spaces."""
+        out, stash, i = [], [], 0
+        while True:
+            j = src.find("\\ce{", i)
+            if j < 0:
+                out.append(src[i:])
+                return "".join(out), stash
+            k, depth = j + 4, 1
+            while k < len(src) and depth:
+                depth += (src[k] == "{") - (src[k] == "}")
+                k += 1
+            if depth:
+                raise EditError("Unbalanced braces in \\ce")
+            out.append(src[i:j] + "\\ce{" + str(len(stash)) + "}")
+            stash.append(src[j + 4:k - 1])
+            i = k
 
     # token helpers
     def peek(self, k=0):
@@ -219,9 +239,6 @@ class Parser:
             body = self.expr(0); self.take("\\,"); self.take("DIFF")
             var = self.primary(postfix=False)
             return N("integral", lo, hi, body, var, kind=INT_TOK[tok])
-        if tok == "\\int":
-            body = self.expr(0); self.take("\\,"); self.take("DIFF")
-            return N("intindef", body, self.primary(postfix=False))
         if tok in ACC_TOK or tok in ("\\bar", "\\underline"):
             inner = self.arg()
             if tok == "\\bar" and inner.kind == "accent" and inner.attr("kind") == "bar":
@@ -253,6 +270,18 @@ class Parser:
             return N("style", inner, color=color)
         if tok == "\\boldsymbol":
             return N("style", self.group(), bold=True)
+        if tok == "\\ce":
+            from .chem import from_mhchem
+            return from_mhchem(self.ce[int(self.raw_group())])
+        if tok == "\\exgtensor":
+            shape = tuple(int(v) for v in self.raw_group().split(","))
+            self.take("{")
+            cells = [self.expr(0)]
+            while self.peek() == "&":
+                self.take()
+                cells.append(self.expr(0))
+            self.take("}")
+            return N("tensor", *cells, shape=shape)
         if tok == "\\exgglyph":
             return Node("glyph", self.raw_group())
         if tok == "\\begin":
@@ -266,7 +295,8 @@ class Parser:
         aug = None
         if env == "array":
             spec = self.raw_group()
-            aug = spec.index("|")
+            aug = spec.find("|")
+            aug = None if aug < 0 else aug
         rows, row = [], []
         while True:
             row.append(self.expr(0))
@@ -287,7 +317,7 @@ class Parser:
         if aug is not None:
             attrs["aug"] = aug
         else:
-            attrs["delim"] = ENV_TOK[env]
+            attrs["delim"] = ENV_TOK.get(env, "")
         return N("matrix", *cells, **attrs)
 
 

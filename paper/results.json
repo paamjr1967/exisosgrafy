@@ -2,25 +2,970 @@
  "python": "3.13.18",
  "platform": "Linux",
  "seed": 20261130,
- "scalar": {
+ "versions": {
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "sympy": "1.14.0",
+  "mpmath": "1.3.0"
+ },
+ "syntax": {
   "trees": 2000,
-  "mean_nodes": 10.8515,
-  "max_nodes": 84,
+  "mean_nodes": 11.12,
+  "max_nodes": 90,
   "ast_equal": 2000,
-  "numeric_equal": 2000,
-  "both_raise": 129,
   "latex_roundtrip": 2000,
   "xml_wellformed": 2000,
-  "chars_minimal": 71757,
-  "chars_full": 82179
+  "chars_minimal": 88894,
+  "chars_full": 99946
  },
- "broad": {
-  "trees": 2000,
-  "latex_roundtrip": 2000,
-  "kinds": 59,
-  "failures": []
+ "oracle_scalar": {
+  "trees": 800,
+  "mismatches": 0,
+  "math": {
+   "agree": 714,
+   "outside_domain": 86
+  },
+  "numpy": {
+   "agree": 714,
+   "outside_domain": 86
+  },
+  "sympy": {
+   "agree": 702,
+   "outside_domain": 84,
+   "rejected": 12,
+   "timeout": 2
+  }
  },
- "bigops_numeric": "4/4",
+ "oracle_array": {
+  "trees": 800,
+  "mismatches": 0,
+  "math": {
+   "agree": 86,
+   "rejected": 714
+  },
+  "numpy": {
+   "agree": 800
+  },
+  "sympy": {
+   "agree": 800
+  }
+ },
+ "edge_cases": {
+  "total": 40,
+  "as_documented": 40,
+  "rows": [
+   {
+    "id": "P1",
+    "title": "unary minus below a power",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      -9.0
+     ],
+     "numpy": [
+      "value",
+      -9.0
+     ],
+     "sympy": [
+      "exact",
+      "-9"
+     ]
+    }
+   },
+   {
+    "id": "P2",
+    "title": "power of a negation",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      9.0
+     ],
+     "numpy": [
+      "value",
+      9.0
+     ],
+     "sympy": [
+      "exact",
+      "9"
+     ]
+    }
+   },
+   {
+    "id": "P3",
+    "title": "right-associative power",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      512
+     ],
+     "numpy": [
+      "value",
+      512
+     ],
+     "sympy": [
+      "value",
+      512
+     ]
+    }
+   },
+   {
+    "id": "P4",
+    "title": "left grouping of a power",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      64
+     ],
+     "numpy": [
+      "value",
+      64
+     ],
+     "sympy": [
+      "value",
+      64
+     ]
+    }
+   },
+   {
+    "id": "P5",
+    "title": "subtraction is left-associative",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      9.0
+     ],
+     "numpy": [
+      "value",
+      9.0
+     ],
+     "sympy": [
+      "exact",
+      "9"
+     ]
+    }
+   },
+   {
+    "id": "P6",
+    "title": "product after a fraction",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      4.0
+     ],
+     "numpy": [
+      "value",
+      4.0
+     ],
+     "sympy": [
+      "exact",
+      "4"
+     ]
+    }
+   },
+   {
+    "id": "P7",
+    "title": "negative exponent",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      0.0625
+     ],
+     "numpy": [
+      "value",
+      0.0625
+     ],
+     "sympy": [
+      "exact",
+      "1/16"
+     ]
+    }
+   },
+   {
+    "id": "P8",
+    "title": "comparison chaining is blocked",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      true
+     ],
+     "numpy": [
+      "value",
+      true
+     ],
+     "sympy": [
+      "export_error",
+      "In the sympy target a relation cannot be an operand of another relation"
+     ]
+    }
+   },
+   {
+    "id": "P9",
+    "title": "true division of integers",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      3.5
+     ],
+     "numpy": [
+      "value",
+      3.5
+     ],
+     "sympy": [
+      "exact",
+      "7/2"
+     ]
+    }
+   },
+   {
+    "id": "R1",
+    "title": "real cube root of a negative number",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      -2.0
+     ],
+     "numpy": [
+      "value",
+      -2.0
+     ],
+     "sympy": [
+      "exact",
+      "-2"
+     ]
+    }
+   },
+   {
+    "id": "R2",
+    "title": "principal fourth root of a negative number",
+    "ok": true,
+    "observed": {
+     "math": [
+      "complex",
+      "(1.4142135623730951+1.414213562373095j)"
+     ],
+     "numpy": [
+      "complex",
+      "(1.4142135623730951+1.414213562373095j)"
+     ],
+     "sympy": [
+      "complex",
+      "(1.4142135623730951+1.4142135623730951j)"
+     ]
+    }
+   },
+   {
+    "id": "D1",
+    "title": "square root of a negative number",
+    "ok": true,
+    "observed": {
+     "math": [
+      "raises",
+      "ValueError"
+     ],
+     "numpy": [
+      "nan",
+      null
+     ],
+     "sympy": [
+      "complex",
+      "2j"
+     ]
+    }
+   },
+   {
+    "id": "D2",
+    "title": "logarithm of zero",
+    "ok": true,
+    "observed": {
+     "math": [
+      "raises",
+      "ValueError"
+     ],
+     "numpy": [
+      "inf",
+      -1
+     ],
+     "sympy": [
+      "zoo",
+      null
+     ]
+    }
+   },
+   {
+    "id": "D3",
+    "title": "division by zero",
+    "ok": true,
+    "observed": {
+     "math": [
+      "raises",
+      "ZeroDivisionError"
+     ],
+     "numpy": [
+      "raises",
+      "ZeroDivisionError"
+     ],
+     "sympy": [
+      "zoo",
+      null
+     ]
+    }
+   },
+   {
+    "id": "D4",
+    "title": "cotangent at a pole",
+    "ok": true,
+    "observed": {
+     "math": [
+      "raises",
+      "ZeroDivisionError"
+     ],
+     "numpy": [
+      "inf",
+      1
+     ],
+     "sympy": [
+      "zoo",
+      null
+     ]
+    }
+   },
+   {
+    "id": "D5",
+    "title": "factorial of a negative integer",
+    "ok": true,
+    "observed": {
+     "math": [
+      "raises",
+      "ValueError"
+     ],
+     "numpy": [
+      "raises",
+      "ValueError"
+     ],
+     "sympy": [
+      "zoo",
+      null
+     ]
+    }
+   },
+   {
+    "id": "D6",
+    "title": "zero to the zero",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      1
+     ],
+     "numpy": [
+      "value",
+      1
+     ],
+     "sympy": [
+      "value",
+      1
+     ]
+    }
+   },
+   {
+    "id": "S1",
+    "title": "reversed bounds of a sum",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      0.0
+     ],
+     "numpy": [
+      "value",
+      0
+     ],
+     "sympy": [
+      "value",
+      -2.0
+     ]
+    }
+   },
+   {
+    "id": "S2",
+    "title": "empty product",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      1
+     ],
+     "numpy": [
+      "value",
+      1
+     ],
+     "sympy": [
+      "value",
+      1.0
+     ]
+    }
+   },
+   {
+    "id": "S3",
+    "title": "product beyond 64 bits",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      15511210043330985984000000
+     ],
+     "numpy": [
+      "value",
+      15511210043330985984000000
+     ],
+     "sympy": [
+      "value",
+      1.5511210043330986e+25
+     ]
+    }
+   },
+   {
+    "id": "S4",
+    "title": "reversed bounds of an integral",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      -0.5
+     ],
+     "numpy": [
+      "value",
+      -0.5
+     ],
+     "sympy": [
+      "value",
+      -0.5
+     ]
+    }
+   },
+   {
+    "id": "E1",
+    "title": "exact rational sum",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      0.5
+     ],
+     "numpy": [
+      "value",
+      0.5
+     ],
+     "sympy": [
+      "exact",
+      "1/2"
+     ]
+    }
+   },
+   {
+    "id": "E2",
+    "title": "exact negative power of an integer",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      0.5
+     ],
+     "numpy": [
+      "value",
+      0.5
+     ],
+     "sympy": [
+      "exact",
+      "1/2"
+     ]
+    }
+   },
+   {
+    "id": "E3",
+    "title": "exact fraction of a closed integer expression",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      0.75
+     ],
+     "numpy": [
+      "value",
+      0.75
+     ],
+     "sympy": [
+      "exact",
+      "3/4"
+     ]
+    }
+   },
+   {
+    "id": "E4",
+    "title": "approximate equality, within tolerance",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      true
+     ],
+     "numpy": [
+      "value",
+      true
+     ],
+     "sympy": [
+      "value",
+      true
+     ]
+    }
+   },
+   {
+    "id": "E5",
+    "title": "approximate equality, outside tolerance",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      false
+     ],
+     "numpy": [
+      "value",
+      false
+     ],
+     "sympy": [
+      "value",
+      false
+     ]
+    }
+   },
+   {
+    "id": "E6",
+    "title": "both signs of a quadratic root",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      [
+       2.0,
+       1.0
+      ]
+     ],
+     "numpy": [
+      "value",
+      [
+       2.0,
+       1.0
+      ]
+     ],
+     "sympy": [
+      "value",
+      [
+       2.0,
+       1.0
+      ]
+     ]
+    }
+   },
+   {
+    "id": "E7",
+    "title": "floor of a negative number",
+    "ok": true,
+    "observed": {
+     "math": [
+      "value",
+      -2
+     ],
+     "numpy": [
+      "value",
+      -2.0
+     ],
+     "sympy": [
+      "exact",
+      "-2"
+     ]
+    }
+   },
+   {
+    "id": "A1",
+    "title": "matrix product, not element-wise",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      [
+       [
+        19.0,
+        22.0
+       ],
+       [
+        43.0,
+        50.0
+       ]
+      ]
+     ],
+     "sympy": [
+      "value",
+      [
+       [
+        19.0,
+        22.0
+       ],
+       [
+        43.0,
+        50.0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "id": "A2",
+    "title": "transpose",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      [
+       [
+        1.0,
+        4.0
+       ],
+       [
+        2.0,
+        5.0
+       ],
+       [
+        3.0,
+        6.0
+       ]
+      ]
+     ],
+     "sympy": [
+      "value",
+      [
+       [
+        1.0,
+        4.0
+       ],
+       [
+        2.0,
+        5.0
+       ],
+       [
+        3.0,
+        6.0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "id": "A3",
+    "title": "inverse",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      [
+       [
+        -1.9999999999999996,
+        0.9999999999999998
+       ],
+       [
+        1.4999999999999998,
+        -0.4999999999999999
+       ]
+      ]
+     ],
+     "sympy": [
+      "value",
+      [
+       [
+        -2.0,
+        1.0
+       ],
+       [
+        1.5,
+        -0.5
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "id": "A4",
+    "title": "inverse of a singular matrix",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "raises",
+      "LinAlgError"
+     ],
+     "sympy": [
+      "raises",
+      "NonInvertibleMatrixError"
+     ]
+    }
+   },
+   {
+    "id": "A5",
+    "title": "determinant",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      -2.0000000000000004
+     ],
+     "sympy": [
+      "exact",
+      "-2"
+     ]
+    }
+   },
+   {
+    "id": "A6",
+    "title": "cross product",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      [
+       [
+        -3.0
+       ],
+       [
+        6.0
+       ],
+       [
+        -3.0
+       ]
+      ]
+     ],
+     "sympy": [
+      "value",
+      [
+       [
+        -3.0
+       ],
+       [
+        6.0
+       ],
+       [
+        -3.0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "id": "A7",
+    "title": "inner product of two column vectors",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      32
+     ],
+     "sympy": [
+      "exact",
+      "32"
+     ]
+    }
+   },
+   {
+    "id": "A8",
+    "title": "matrix power",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      [
+       [
+        7.0,
+        10.0
+       ],
+       [
+        15.0,
+        22.0
+       ]
+      ]
+     ],
+     "sympy": [
+      "value",
+      [
+       [
+        7.0,
+        10.0
+       ],
+       [
+        15.0,
+        22.0
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "id": "A9",
+    "title": "shape mismatch in a sum",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Shape mismatch in add: (2, 2) and (2, 1)"
+     ],
+     "numpy": [
+      "export_error",
+      "Shape mismatch in add: (2, 2) and (2, 1)"
+     ],
+     "sympy": [
+      "export_error",
+      "Shape mismatch in add: (2, 2) and (2, 1)"
+     ]
+    }
+   },
+   {
+    "id": "A10",
+    "title": "incompatible matrix product",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Shape mismatch in the matrix product: (2, 2) and (3, 1)"
+     ],
+     "numpy": [
+      "export_error",
+      "Shape mismatch in the matrix product: (2, 2) and (3, 1)"
+     ],
+     "sympy": [
+      "export_error",
+      "Shape mismatch in the matrix product: (2, 2) and (3, 1)"
+     ]
+    }
+   },
+   {
+    "id": "A11",
+    "title": "determinant needs a square matrix",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "|A| is the determinant and needs a square matrix; use the norm for vectors"
+     ],
+     "numpy": [
+      "export_error",
+      "|A| is the determinant and needs a square matrix; use the norm for vectors"
+     ],
+     "sympy": [
+      "export_error",
+      "|A| is the determinant and needs a square matrix; use the norm for vectors"
+     ]
+    }
+   },
+   {
+    "id": "A12",
+    "title": "Euclidean norm of a vector",
+    "ok": true,
+    "observed": {
+     "math": [
+      "export_error",
+      "Array arithmetic needs the numpy or sympy target"
+     ],
+     "numpy": [
+      "value",
+      3.7416573867739413
+     ],
+     "sympy": [
+      "value",
+      3.7416573867739413
+     ]
+    }
+   }
+  ]
+ },
+ "kinds": {
+  "count": 90,
+  "all_layout": true,
+  "all_latex_fixed": true,
+  "tree_recovered_except": [
+   "cgroup",
+   "csub",
+   "cterm",
+   "elem"
+  ],
+  "all_xml": true,
+  "trees_total": 3600
+ },
+ "rtl_involution": {
+  "trees": 2956,
+  "involutive": 2956
+ },
+ "parse_latex_comparison": {
+  "trees": 400,
+  "parse_latex_as_written": {
+   "not_numeric": 95,
+   "agree": 162,
+   "unmapped_symbol": 71,
+   "outside_domain": 39,
+   "unparsed": 23,
+   "silent_error": 8,
+   "timeout": 2
+  },
+  "parse_latex_normalised": {
+   "not_numeric": 95,
+   "agree": 219,
+   "outside_domain": 39,
+   "unmapped_symbol": 28,
+   "silent_error": 15,
+   "timeout": 4
+  },
+  "exisosgrafy_sympy": {
+   "agree": 262,
+   "rejected": 2
+  }
+ },
  "editor": {
   "build": true,
   "undo": true,
@@ -37,8 +982,8 @@
  "pixels": {
   "grids": 1000,
   "exact": 1000,
-  "rect_per_pixel_h": 0.615,
-  "rect_per_pixel_best": 0.54
+  "rect_per_pixel_h": 0.617,
+  "rect_per_pixel_best": 0.539
  },
  "chemistry": {
   "reactions": 8,
@@ -61,43 +1006,42 @@
  },
  "registered_kinds": 90,
  "catalogue_total": 1382,
- "rtl_involution": true,
  "timing": [
   {
    "nodes": 11,
-   "layout_ms": 0.095,
-   "python_ms": 0.0369,
-   "latex_ms": 0.007
+   "layout_ms": 0.112,
+   "python_ms": 0.0576,
+   "latex_ms": 0.008
   },
   {
    "nodes": 51,
-   "layout_ms": 0.582,
-   "python_ms": 0.1233,
-   "latex_ms": 0.022
+   "layout_ms": 0.681,
+   "python_ms": 0.2407,
+   "latex_ms": 0.0302
   },
   {
    "nodes": 101,
-   "layout_ms": 1.152,
-   "python_ms": 0.2084,
-   "latex_ms": 0.04
+   "layout_ms": 1.505,
+   "python_ms": 0.4062,
+   "latex_ms": 0.0532
   },
   {
    "nodes": 201,
-   "layout_ms": 2.313,
-   "python_ms": 0.3788,
-   "latex_ms": 0.0746
+   "layout_ms": 4.339,
+   "python_ms": 0.8034,
+   "latex_ms": 0.1037
   },
   {
    "nodes": 401,
-   "layout_ms": 5.311,
-   "python_ms": 0.7056,
-   "latex_ms": 0.1407
+   "layout_ms": 12.465,
+   "python_ms": 2.1241,
+   "latex_ms": 0.2599
   },
   {
    "nodes": 801,
-   "layout_ms": 11.753,
-   "python_ms": 1.4056,
-   "latex_ms": 0.2811
+   "layout_ms": 21.148,
+   "python_ms": 3.9576,
+   "latex_ms": 0.455
   }
  ]
 }

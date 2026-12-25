@@ -1,4 +1,6 @@
-"""Regenerates Figs. 1-9 of the article from the package (run paper/verify.py first for Fig. 9)."""
+"""Regenerates the figures of the article from the package (run paper/verify.py first for the results figure).
+
+The window figure (fig2_interface.png) is a composite of two screenshots and is not generated here."""
 import json, math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -51,33 +53,28 @@ def arrow(ax, x0, y0, x1, y1, text=None, color=TEAL, rad=0.0):
 
 # ------------------------------------------------------------------ Fig. 1 architecture
 def fig_architecture():
-    fig, ax = canvas(1000, 600, 7.2)
-    ax.set_ylim(45, 600)
-    card(ax, 15, 330, 200, 250, "Input adapters", ["WYSIWYG palettes", "keyboard shortcuts", "LaTeX / TeX parser",
-         "MathML, UnicodeMath", "Typst import", "ink and OCR candidates", "chemistry toolbar", "pixel glyph editor"])
-    card(ax, 250, 430, 205, 150, "Command layer", ["selection path", "apply template", "atomic replace", "undo / redo", "validation guard"])
-    card(ax, 250, 240, 205, 150, "Expression model", ["immutable typed tree", "explicit holes", "NodeSpec registry",
-         "90 node kinds", "semantic flag"], fc="#d6eaea")
-    card(ax, 490, 430, 225, 150, "Layout engine", ["box model (w, a, d)", "axis, script shifts", "stretchy delimiters",
-         "polygons, strokes, accents", "hit regions by path"])
-    card(ax, 490, 240, 225, 150, "Exporters", ["Python: math, NumPy, SymPy", "LaTeX, MathML, OMML", "Typst, UnicodeMath",
-         "spoken text", "loss report"])
-    card(ax, 750, 430, 235, 150, "Renderers", ["interactive canvas", "SVG, PDF, EPS (vector)", "PNG, GIF (raster)",
-         "RTL mirroring", "Arabic-Indic digits"])
-    card(ax, 750, 240, 235, 150, "Host adapters", ["Word, PowerPoint (Office.js)", "Google Docs, Slides", "Moodle (TinyMCE)",
-         "Canvas (LTI button)", "Jupyter, scripts"])
-    card(ax, 250, 60, 735, 125, "Verification harness", ["random trees: Python AST equality and numeric oracle",
-         "LaTeX round trip; MathML and OMML well-formedness",
-         "polygon clearance; pixel-cover exactness; reaction balance; timing"], fc="#f4f6f6", ec=GREY)
-    arrow(ax, 215, 505, 250, 505)
-    arrow(ax, 352, 430, 352, 390)
-    arrow(ax, 455, 345, 490, 470, rad=-0.2)
-    arrow(ax, 455, 315, 490, 315)
-    arrow(ax, 715, 505, 750, 505)
-    arrow(ax, 715, 315, 750, 315)
-    arrow(ax, 490, 545, 455, 545, color=GREY)
-    ax.text(472, 562, "hit test", fontsize=7, color=GREY, style="italic", ha="center")
-    arrow(ax, 352, 240, 352, 185, color=GREY)
+    fig, ax = canvas(1000, 500, 7.2)
+    ax.set_ylim(20, 500)
+    card(ax, 10, 275, 195, 215, "Input", ["templates and palettes", "keyboard shortcuts", "LaTeX / TeX parser", "chemistry toolbar",
+         "pixel glyph editor"])
+    card(ax, 255, 365, 195, 125, "Command layer", ["selection path", "atomic template apply", "undo / redo", "validation guard"])
+    card(ax, 255, 200, 195, 125, "Expression tree", ["immutable and typed", "explicit holes", "registry of 90 kinds"], fc="#d6eaea")
+    card(ax, 545, 365, 215, 125, "Layout engine", ["TeX box model", "stretchy delimiters", "decorations, RTL mirror", "hit region per path"])
+    card(ax, 545, 200, 215, 125, "Exporters", ["Python (three dialects)", "LaTeX, MathML, OMML", "Typst, UnicodeMath, speech"], lsize=7.6)
+    card(ax, 810, 365, 180, 125, "Renderers", ["Tkinter canvas", "SVG, PDF, EPS", "PNG, GIF"])
+    card(ax, 810, 200, 180, 125, "Loss policy", ["typographic: reported", "convention: reported", "semantic: refused"], fc="#fbeede", ec="#c27a1a", lsize=7.6)
+    card(ax, 255, 25, 735, 125, "Verification (tests/, paper/verify.py)", ["independent mpmath oracle: execution of the math, NumPy and SymPy targets",
+         "scalar and array trees, 40 edge cases, all 90 kinds, LaTeX fixed point, XML well-formedness",
+         "right-to-left mirroring is an involution; comparison with SymPy parse_latex"], fc="#f4f6f6", ec=GREY, lsize=7.4, step=19)
+    arrow(ax, 205, 400, 255, 440)
+    arrow(ax, 352, 365, 352, 325)
+    arrow(ax, 450, 285, 545, 285)
+    arrow(ax, 450, 320, 545, 385)
+    arrow(ax, 760, 440, 810, 440)
+    arrow(ax, 760, 262, 810, 262)
+    arrow(ax, 545, 415, 450, 415, color=GREY)
+    ax.text(497, 428, "hit test", fontsize=7, color=GREY, style="italic", ha="center")
+    arrow(ax, 352, 200, 352, 150, color=GREY)
     fig.savefig(OUT + "fig1_architecture.png"); plt.close(fig)
 
 
@@ -334,45 +331,75 @@ def fig_arabic():
 # ------------------------------------------------------------------ Fig. 9 verification
 def fig_results():
     res = json.load(open(HERE / "results.json"))
-    fig = plt.figure(figsize=(7.2, 2.9), dpi=300)
-    ax = fig.add_axes([0.22, 0.17, 0.27, 0.72])
-    checks = [("Python AST = reference", res["scalar"]["ast_equal"], 2000),
-              ("Numeric oracle", res["scalar"]["numeric_equal"], 2000),
-              ("LaTeX round trip (scalar)", res["scalar"]["latex_roundtrip"], 2000),
-              ("LaTeX round trip (59 kinds)", res["broad"]["latex_roundtrip"], 2000),
-              ("MathML + OMML well formed", res["scalar"]["xml_wellformed"], 2000),
-              ("Pixel covers exact", res["pixels"]["exact"], 1000),
-              ("Polygon clearance checks", res["polygon"]["checks"], res["polygon"]["checks"]),
-              ("Reactions balanced", res["chemistry"]["balanced"], res["chemistry"]["reactions"])]
-    ys = list(range(len(checks)))[::-1]
-    for y, (lab, ok, tot) in zip(ys, checks):
-        ax.barh(y, 100 * ok / tot, color="#257de0", height=0.62)
-        ax.text(101, y, f"{ok}/{tot}", va="center", fontsize=7, color=INK)
-    ax.set_yticks(ys); ax.set_yticklabels([c[0] for c in checks], fontsize=7.2)
-    ax.set_xlim(0, 125); ax.set_xticks([0, 50, 100]); ax.set_xlabel("passed (%)", fontsize=7.5)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-    ax.tick_params(labelsize=7); ax.set_title("(a) Verification outcomes", fontsize=8.5, loc="left")
-    ax2 = fig.add_axes([0.62, 0.17, 0.35, 0.72])
+    base = json.load(open(HERE / "baseline_v1.0.0.json"))
+    cp = res["parse_latex_comparison"]
+    fig = plt.figure(figsize=(7.2, 3.7), dpi=300)
+    OK, NO, BAD, GR = "#2a6f73", "#d98e2b", "#b5382f", "#aab4b7"
+    # (a) execution against the oracle: 800 scalar and 800 array trees, v1.0.0 versus v1.1.0
+    ax = fig.add_axes([0.14, 0.15, 0.33, 0.72])
+    rows = []
+    for kind, new, old in (("scalar", res["oracle_scalar"], base["scalar"]), ("array", res["oracle_array"], base["array"])):
+        for d in ("math", "numpy", "sympy"):
+            n_ = new[d]; o_ = old[d]
+            rows.append((f"{kind} {d}", o_.get("mismatch", 0), n_.get("mismatch", 0)))
+    ys = list(range(len(rows)))[::-1]
+    h = 0.34
+    for y, (lab, o, n) in zip(ys, rows):
+        ax.barh(y + h / 2, o, height=h, color=BAD)
+        ax.barh(y - h / 2, n, height=h, color=OK)
+        ax.text(o + 8, y + h / 2, str(o), va="center", fontsize=6.5)
+        ax.text(n + 8, y - h / 2, str(n), va="center", fontsize=6.5)
+    ax.set_yticks(ys); ax.set_yticklabels([r[0] for r in rows], fontsize=7)
+    ax.set_xlim(0, 800); ax.set_xlabel("trees whose generated code disagrees with the oracle (of 800)", fontsize=7)
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=BAD), plt.Rectangle((0, 0), 1, 1, color=OK)], ["version 1.0.0", "version 1.1.0"],
+              fontsize=6.5, frameon=False, loc="lower right")
+    for sp_ in ("top", "right"):
+        ax.spines[sp_].set_visible(False)
+    ax.tick_params(labelsize=7); fig.text(0.01, 0.95, "(a) Execution against the oracle", fontsize=8.5)
+    # (b) SymPy parse_latex versus the exporter on the same trees
+    ax1 = fig.add_axes([0.64, 0.55, 0.34, 0.24])
+    keys = [("agree", "agrees", OK), ("unparsed", "parser error", NO), ("unmapped_symbol", "symbol left unresolved", GR), ("silent_error", "different value", BAD)]
+    for y, (lab, d) in zip((2, 1, 0), (("parse_latex, as written", cp["parse_latex_as_written"]),
+                                       ("parse_latex, cleaned", cp["parse_latex_normalised"]),
+                                       ("Exisosgrafy, SymPy", {"agree": cp["exisosgrafy_sympy"]["agree"], "rejected": cp["exisosgrafy_sympy"].get("rejected", 0)}))):
+        tot = sum(v for k, v in d.items() if k in ("agree", "unparsed", "unmapped_symbol", "silent_error", "rejected"))
+        left = 0
+        for k, name, col in keys + [("rejected", "refused", "#6a5acd")]:
+            v = d.get(k, 0)
+            if v:
+                ax1.barh(y, 100 * v / tot, left=left, color=col, height=0.62)
+                if 100 * v / tot > 9:
+                    ax1.text(left + 50 * v / tot, y, f"{100 * v / tot:.0f}", ha="center", va="center", fontsize=6.5, color="white")
+                left += 100 * v / tot
+    ax1.set_yticks([2, 1, 0]); ax1.set_yticklabels(["parse_latex,\nas written", "parse_latex,\ncleaned", "Exisosgrafy,\nSymPy target"], fontsize=6.5)
+    ax1.set_xlim(0, 100); ax1.set_xlabel("share of evaluable trees (%)", fontsize=7)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in keys] + [plt.Rectangle((0, 0), 1, 1, color="#6a5acd")]
+    ax1.legend(handles, [n for _, n, _ in keys] + ["refused"], fontsize=6, frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(-0.55, 1.0))
+    for sp_ in ("top", "right"):
+        ax1.spines[sp_].set_visible(False)
+    ax1.tick_params(labelsize=6.5)
+    fig.text(0.54, 0.95, "(b) LaTeX into SymPy, same trees", fontsize=8.5)
+    # (c) cost
+    ax2 = fig.add_axes([0.64, 0.12, 0.30, 0.25])
     t = res["timing"]
     xs = [r["nodes"] for r in t]
-    series = [("layout", "layout_ms", "#257de0"), ("Python export", "python_ms", "#f47230"), ("LaTeX export", "latex_ms", "#00b894")]
-    for lab, key, col in series:
+    for lab, key, col in (("layout", "layout_ms", "#257de0"), ("Python", "python_ms", "#f47230"), ("LaTeX", "latex_ms", "#00b894")):
         ys2 = [r[key] for r in t]
-        ax2.plot(xs, ys2, color=col, lw=2, marker="o", ms=4, label=lab)
-        ax2.text(xs[-1] * 1.08, ys2[-1], lab, color=INK, fontsize=7, va="center")
-    ax2.set_xscale("log"); ax2.set_yscale("log")
-    ax2.set_xlabel("expression size (nodes)", fontsize=7.5); ax2.set_ylabel("median time (ms)", fontsize=7.5)
-    ax2.set_xlim(8, 3000)
+        ax2.plot(xs, ys2, color=col, lw=1.8, marker="o", ms=3, label=lab)
+        ax2.text(xs[-1] * 1.1, ys2[-1], lab, color=INK, fontsize=6.5, va="center")
+    ax2.set_xscale("log"); ax2.set_yscale("log"); ax2.set_xlim(8, 3000)
+    ax2.set_xlabel("expression size (nodes)", fontsize=7); ax2.set_ylabel("median ms", fontsize=7)
     ax2.grid(True, which="major", color="#e3e8e9", lw=0.6)
-    for sp in ("top", "right"):
-        ax2.spines[sp].set_visible(False)
-    ax2.tick_params(labelsize=7); ax2.legend(fontsize=6.5, frameon=False, loc="upper left")
-    ax2.set_title("(b) Cost versus expression size", fontsize=8.5, loc="left")
+    for sp_ in ("top", "right"):
+        ax2.spines[sp_].set_visible(False)
+    ax2.tick_params(labelsize=6.5)
+    fig.text(0.54, 0.43, "(c) Cost of one edit", fontsize=8.5)
     fig.savefig(OUT + "fig9_results.png"); plt.close(fig)
 
 
+
+
 if __name__ == "__main__":
-    for f in sys.argv[1:] or ["architecture", "interface", "tree", "gallery", "decorations", "glyph", "chem", "arabic", "results"]:
+    for f in sys.argv[1:] or ["architecture", "tree", "gallery", "decorations", "glyph", "chem", "arabic", "results"]:
         globals()["fig_" + f]()
         print("done", f)

@@ -148,6 +148,7 @@ class App:
         f = ttk.Frame(self.ribbon)
         self.ribbon.add(f, text="Settings")
         self.rtl, self.digits = tk.BooleanVar(value=False), tk.StringVar(value="western")
+        self.allow_loss = tk.BooleanVar(value=False)
         self.size = tk.DoubleVar(value=self.c.settings.size)
         ttk.Checkbutton(f, text="Right-to-left (Arabic notation)", variable=self.rtl, command=self._settings).grid(row=0, column=0, padx=4)
         ttk.Label(f, text="Digits").grid(row=0, column=1)
@@ -156,6 +157,8 @@ class App:
         cb.bind("<<ComboboxSelected>>", lambda ev: self._settings())
         ttk.Label(f, text="Font size").grid(row=0, column=3, padx=4)
         tk.Scale(f, from_=14, to=60, orient="horizontal", variable=self.size, command=lambda v: self._settings()).grid(row=0, column=4)
+        ttk.Checkbutton(f, text="Allow semantic loss in Python export", variable=self.allow_loss,
+                        command=self._settings).grid(row=0, column=5, padx=8)
 
     def _build_body(self):
         body = ttk.Frame(self.root)
@@ -298,6 +301,7 @@ class App:
     def _settings(self):
         s = self.c.settings
         s.rtl, s.digits, s.size = bool(self.rtl.get()), self.digits.get(), float(self.size.get())
+        s.allow_loss = bool(self.allow_loss.get())
         self.refresh()
 
     def _copy(self, tab=None):
@@ -349,7 +353,14 @@ class App:
             txt.delete("1.0", "end")
             txt.insert("1.0", out.get(tab, ""))
             txt.configure(state="disabled")
-        self.loss.set("Loss report: " + ("; ".join(losses) if losses else "none"))
+        if losses:
+            counts = {}
+            for item in losses:
+                counts[getattr(item, "severity", "typographic")] = counts.get(getattr(item, "severity", "typographic"), 0) + 1
+            tally = ", ".join(f"{n} {k}" for k, n in sorted(counts.items()))
+            self.loss.set(f"Loss report ({tally}): " + "; ".join(losses))
+        else:
+            self.loss.set("Loss report: none")
 
     def mainloop(self):
         self.root.mainloop()

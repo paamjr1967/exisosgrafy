@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..core import Node, N, HOLE, Editor, EditError, REGISTRY, get
-from ..emit_py import to_python
+from ..emit_py import to_python, SemanticLossError
 from ..emit_markup import to_latex, to_mathml, omml_document, to_typst, to_unicodemath, to_speech
 from ..parse_latex import parse_latex
 from ..layout import render_tree, hit_test
@@ -61,6 +61,7 @@ class Settings:
     rtl: bool = False
     digits: str = "western"
     dpi: int = 110
+    allow_loss: bool = False      # False: a semantic loss stops the Python export (strict mode)
 
 
 @dataclass
@@ -279,12 +280,13 @@ class Controller:
         out, report = {}, []
         for tab, dialect in (("Python", "math"), ("NumPy", "numpy"), ("SymPy", "sympy")):
             try:
-                src, head, losses = to_python(self.root, dialect, self.bindings)
+                src, head, losses = to_python(self.root, dialect, self.bindings, strict=not self.settings.allow_loss)
                 out[tab] = f"{head}\n\n{src}"
                 if tab == "Python":
                     report = losses
             except EditError as ex:
-                out[tab] = f"# not available: {ex}"
+                hint = "\n# (Settings > allow semantic loss exports the base expression only)" if isinstance(ex, SemanticLossError) else ""
+                out[tab] = f"# not available: {ex}{hint}"
         for tab, fn in (("LaTeX", to_latex), ("MathML", lambda n: to_mathml(n, rtl=self.settings.rtl)),
                         ("OMML", omml_document), ("Typst", to_typst), ("UnicodeMath", to_unicodemath),
                         ("Speech", to_speech)):
@@ -295,7 +297,7 @@ class Controller:
         return out, report
 
     def python_source(self):
-        return to_python(self.root, "math", self.bindings)[0]
+        return to_python(self.root, "math", self.bindings, strict=not self.settings.allow_loss)[0]
 
     def remember(self):
         """Store the current formula in the recent list (most recent first, no duplicates)."""

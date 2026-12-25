@@ -67,7 +67,10 @@ def full_parens(n):
     if k == "sqrt":
         return f"math.sqrt({full_parens(n.kids[0])})"
     if k == "root":
-        return f"({full_parens(n.kids[1])} ** (1 / {full_parens(n.kids[0])}))"
+        x, m = full_parens(n.kids[1]), n.kids[0].text
+        if int(m) % 2 == 1:     # odd integer index: real root, as the emitter writes it
+            return f"math.copysign(abs({x}) ** (1 / {m}), {x})"
+        return f"({x} ** (1 / {m}))"
     if k == "func":
         return f"math.{n.text}({full_parens(n.kids[0])})"
     if k == "abs":
@@ -93,7 +96,9 @@ def evaluate(n, env):
     if k == "pow": return E(0) ** E(1)
     if k == "neg": return -E(0)
     if k == "sqrt": return math.sqrt(E(0))
-    if k == "root": return E(1) ** (1 / E(0))
+    if k == "root":
+        m, x = E(0), E(1)
+        return math.copysign(abs(x) ** (1 / m), x) if int(m) % 2 == 1 else x ** (1 / m)
     if k == "func": return getattr(math, n.text)(E(0))
     if k == "abs": return abs(E(0))
     if k == "paren": return E(0)
